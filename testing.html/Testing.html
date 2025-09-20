@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campus Welfare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style.css" />
+
+</head>
+
+<body>
+  <header class="app-header">
+    <h1>Campus Welfare</h1>
+    <nav id="nav" class="hidden">
+      <span id="currentUser"></span>
+      <button id="goDashboard" class="link">Dashboard</button>
+      <button id="goReport" class="link student-only">Report</button>
+      <button id="goLeaderboard" class="link">Leaderboard</button>
+      <button id="logout" class="link danger">Logout</button>
+    </nav>
+  </header>
+
+  <main id="views">
+    <!-- Auth View -->
+    <section id="view-auth" class="view">
+      <div class="card card-center">
+        <h2 id="authTitle">Login</h2>
+
+        <div class="tabs">
+          <button class="tab active" data-mode="login" id="tabLogin">Login</button>
+          <button class="tab" data-mode="signup" id="tabSignup">Create Account</button>
+        </div>
+
+        <div class="form-row">
+          <label for="userid">User ID</label>
+          <input id="userid" type="text" name="userid" placeholder="e.g., STU1001 or STF2001" />
+        </div>
+
+        <div class="form-row hidden" id="emailRow">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="emailid" placeholder="Enter your email" />
+        </div>
+        
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="pass1" placeholder="Enter password" />
+        </div>
+
+        <div class="form-row hidden" id="confirmPasswordRow">
+          <label for="confirmPassword">Confirm Password</label>
+          <input id="confirmPassword" type="password" name="pass22" placeholder="Confirm your password" />
+        </div>
+
+        <div class="form-row">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="student">Student</option>
+            <option value="staff">Admin</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button id="loginBtn" class="btn primary">Login</button>
+          <button id="createBtn" class="btn" style="display:none;">Create Account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="view-dashboard" class="view hidden">
+      <div class="grid two">
+        <div class="card">
+          <h3>Welcome</h3>
+          <p id="welcomeText"></p>
+          <div id="banNotice" class="alert danger hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3>Quick actions</h3>
+          <div class="actions">
+            <button class="btn primary student-only" id="toReport">Report a problem</button>
+            <button class="btn" id="toLeaderboard">View leaderboard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card student-only">
+        <h3>My reports</h3>
+        <div id="myReports" class="list"></div>
+      </div>
+
+      <div class="card staff-only">
+        <h3>All reports</h3>
+        <div class="filters">
+          <select id="filterStatus">
+            <option value="all">All statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="identified">Identified</option>
+            <option value="in_progress">In progress</option>
+            <option value="cleared">Cleared</option>
+            <option value="flagged">Flagged</option>
+          </select>
+          <select id="filterType">
+            <option value="all">All types</option>
+            <option value="electrical">Electrical</option>
+            <option value="plumbing">Plumbing</option>
+            <option value="cleanliness">Cleanliness</option>
+            <option value="infrastructure">Infrastructure</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div id="allReports" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Report View -->
+    <section id="view-report" class="view hidden">
+      <form id="reportForm" class="card">
+        <h3>Report a problem</h3>
+
+        <div class="form-row">
+          <label for="location">Where did it occur?</label>
+          <select id="location" required>
+            <option value="">Select a location</option>
+            <option value="Hostel A">Hostel A</option>
+            <option value="Hostel B">Hostel B</option>
+            <option value="Main Block">Main Block</option>
+            <option value="Library">Library</option>
+            <option value="Cafeteria">Cafeteria</option>
+            <option value="Playground">Playground</option>
+            <option value="Parking">Parking</option>
+            <option value="Labs">Labs</option>
+            <option value="Auditorium">Auditorium</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="type">Problem type</label>
+          <select id="type" required>
+            <option value="">Select a type</option>
+            <option value="electrical">Electrical</option>
+            <option value="plumbing">Plumbing</option>
+            <option value="cleanliness">Cleanliness</option>
+            <option value="infrastructure">Infrastructure</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="title">Short title</label>
+          <input id="title" type="text" maxlength="80" placeholder="e.g., Broken light in Library" required />
+        </div>
+
+        <div class="form-row">
+          <label for="description">Describe the issue</label>
+          <textarea id="description" rows="4" maxlength="500" placeholder="What happened? Any safety concerns?" required></textarea>
+        </div>
+
+        <div class="form-row">
+          <label for="photo">Photo (optional, max 2 MB)</label>
+          <input id="photo" type="file" accept="image/*" />
+          <div id="photoPreview" class="preview"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Submit report (+10 points)</button>
+          <button type="button" class="btn" id="cancelReport">Cancel</button>
+        </div>
+        <p class="muted small">Submit genuine issues only. False reports may lead to bans for 1 week and score penalties.</p>
+      </form>
+    </section>
+
+    <!-- Leaderboard View -->
+    <section id="view-leaderboard" class="view hidden">
+      <div class="card">
+        <h3>Leaderboard</h3>
+        <div id="leaderboard" class="table"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Made for Campus Welfare<br>Submit genuine issues only. False reports may lead to bans of the student user id for one week and score penalties.</span>
+  </footer>
+
+  <script>
+    // ============ Database Setup ============
+    class CampusWelfareDB {
+      constructor() {
+        this.db = null;
+        this.dbName = 'CampusWelfareDB';
+        this.version = 1;
+      }
+
+      async init() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(this.dbName, this.version);
+          
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            this.db = request.result;
+            resolve();
+          };
+          
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            
+            // Users store
+            if (!db.objectStoreNames.contains('users')) {
+              const userStore = db.createObjectStore('users', { keyPath: 'userId' });
+              userStore.createIndex('email', 'email', { unique: true });
+              userStore.createIndex('role', 'role', { unique: false });
+            }
+            
+            // Reports store
+            if (!db.objectStoreNames.contains('reports')) {
+              const reportStore = db.createObjectStore('reports', { keyPath: 'id' });
+              reportStore.createIndex('createdBy', 'createdBy', { unique: false });
+              reportStore.createIndex('status', 'status', { unique: false });
+              reportStore.createIndex('type', 'type', { unique: false });
+              reportStore.createIndex('location', 'location', { unique: false });
+              reportStore.createIndex('createdAt', 'createdAt', { unique: false });
+            }
+            
+            // Sessions store
+            if (!db.objectStoreNames.contains('sessions')) {
+              db.createObjectStore('sessions', { keyPath: 'id' });
+            }
+          };
+        });
+      }
+
+      async addUser(user) {
+        const transaction = this.db.transaction(['users'], 'readwrite');
+        const store = transaction.objectStore('users');
+        return store.add(user);
+      }
+
+      async getUser(userId) {
+        const transaction = this.db.transaction(['users'], 'readonly');
+        const store = transaction.objectStore('users');
+        return new Promise((resolve, reject) => {
+          const request = store.get(userId);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async updateUser(user) {
+        const transaction = this.db.transaction(['users'], 'readwrite');
+        const store = transaction.objectStore('users');
+        return store.put(user);
+      }
+
+      async getAllUsers() {
+        const transaction = this.db.transaction(['users'], 'readonly');
+        const store = transaction.objectStore('users');
+        return new Promise((resolve, reject) => {
+          const request = store.getAll();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async addReport(report) {
+        const transaction = this.db.transaction(['reports'], 'readwrite');
+        const store = transaction.objectStore('reports');
+        return store.add(report);
+      }
+
+      async updateReport(report) {
+        const transaction = this.db.transaction(['reports'], 'readwrite');
+        const store = transaction.objectStore('reports');
+        return store.put(report);
+      }
+
+      async getAllReports() {
+        const transaction = this.db.transaction(['reports'], 'readonly');
+        const store = transaction.objectStore('reports');
+        return new Promise((resolve, reject) => {
+          const request = store.getAll();
+          request.onsuccess = () => resolve(request.result || []);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async getReportsByUser(userId) {
+        const transaction = this.db.transaction(['reports'], 'readonly');
+        const store = transaction.objectStore('reports');
+        const index = store.index('createdBy');
+        return new Promise((resolve, reject) => {
+          const request = index.getAll(userId);
+          request.onsuccess = () => resolve(request.result || []);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async setSession(session) {
+        const transaction = this.db.transaction(['sessions'], 'readwrite');
+        const store = transaction.objectStore('sessions');
+        return store.put({ id: 'current', ...session });
+      }
+
+      async getSession() {
+        const transaction = this.db.transaction(['sessions'], 'readonly');
+        const store = transaction.objectStore('sessions');
+        return new Promise((resolve, reject) => {
+          const request = store.get('current');
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async clearSession() {
+        const transaction = this.db.transaction(['sessions'], 'readwrite');
+        const store = transaction.objectStore('sessions');
+        return store.delete('current');
+      }
+    }
+
+    // ============ Global Variables ============
+    const db = new CampusWelfareDB();
+    let authMode = 'login';
+
+    // ============ Utilities ============
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const now = () => Date.now();
+    const daysFromNow = (d) => now() + d * 24 * 60 * 60 * 1000;
+    const fmtDate = (ts) => new Date(ts).toLocaleString();
+
+    // ============ Helper Functions ============
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function isBanned(user) {
+      if (!user || !user.bannedUntil) return false;
+      return now() < user.bannedUntil;
+    }
+
+    async function banUser(userId, days = 7) {
+      const user = await db.getUser(userId);
+      if (!user) return;
+      user.bannedUntil = daysFromNow(days);
+      await db.updateUser(user);
+    }
+
+    async function changeScore(userId, delta) {
+      const user = await db.getUser(userId);
+      if (!user || user.role !== 'student') return;
+      user.score = (user.score || 0) + delta;
+      await db.updateUser(user);
+    }
+
+    function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+    function labelStatus(s) {
+      return ({ submitted: 'Submitted', identified: 'Identified', in_progress: 'In progress', cleared: 'Cleared', flagged: 'Flagged' })[s] || s;
+    }
+
+    // ============ Auth Functions ============
+    function setAuthMode(mode) {
+      authMode = mode;
+      $('#authTitle').textContent = mode === 'login' ? 'Login' : 'Create Account';
+      $$('#view-auth .tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+
+      $('#loginBtn').style.display = mode === 'login' ? 'inline-block' : 'none';
+      $('#createBtn').style.display = mode === 'signup' ? 'inline-block' : 'none';
+
+      const emailRow = $('#emailRow');
+      const confirmPasswordRow = $('#confirmPasswordRow');
+
+      if (mode === 'signup') {
+        emailRow.classList.remove('hidden');
+        confirmPasswordRow.classList.remove('hidden');
+      } else {
+        emailRow.classList.add('hidden');
+        confirmPasswordRow.classList.add('hidden');
+        $('#email').value = '';
+        $('#confirmPassword').value = '';
+      }
+    }
+
+    async function createAccount(userId, password, email, confirmPassword, role) {
+      if (!userId || !password) {
+        alert('Enter User ID and password.');
+        return false;
+      }
+      if (!email) {
+        alert('Please enter your email address.');
+        return false;
+      }
+      if (password !== confirmPassword) {
+        alert('Passwords do not match.');
+        return false;
+      }
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters long.');
+        return false;
+      }
+
+      const existingUser = await db.getUser(userId);
+      if (existingUser) {
+        alert('User ID already exists. Choose another.');
+        return false;
+      }
+
+      const newUser = {
+        userId,
+        password,
+        email,
+        role,
+        score: role === 'student' ? 0 : undefined,
+        bannedUntil: null,
+        createdAt: now()
+      };
+
+      try {
+        await db.addUser(newUser);
+        alert('Account created successfully! You can now log in.');
+        return true;
+      } catch (error) {
+        console.error('Error creating account:', error);
+        alert('Error creating account. Please try again.');
+        return false;
+      }
+    }
+
+    async function handleLogin() {
+      const userId = $('#userid').value.trim();
+      const password = $('#password').value.trim();
+      const roleSel = $('#role').value;
+
+      if (!userId || !password) {
+        alert('Please enter User ID and password.');
+        return;
+      }
+
+      const user = await db.getUser(userId);
+      if (!user) {
+        alert('No account found with that User ID.');
+        return;
+      }
+      if (user.password !== password) {
+        alert('Incorrect password.');
+        return;
+      }
+      if (user.role !== roleSel) {
+        alert('No account found with that User ID.');
+        return;
+      }
+
+      if (user.role === 'student' && isBanned(user)) {
+        alert(`You are banned until ${fmtDate(user.bannedUntil)} due to false reports.`);
+        return;
+      }
+
+      await db.setSession({ userId, role: user.role });
+      $('#userid').value = '';
+      $('#password').value = '';
+      show('dashboard');
+    }
+
+    async function handleSignup() {
+      const userId = $('#userid').value.trim();
+      const password = $('#password').value.trim();
+      const email = $('#email').value.trim();
+      const confirmPassword = $('#confirmPassword').value.trim();
+      const role = $('#role').value;
+
+      if (await createAccount(userId, password, email, confirmPassword, role)) {
+        $('#userid').value = '';
+        $('#password').value = '';
+        $('#email').value = '';
+        $('#confirmPassword').value = '';
+        setAuthMode('login');
+      }
+    }
+
+    async function handleLogout() {
+      await db.clearSession();
+      show('auth');
+    }
+
+    // ============ Report Functions ============
+    async function createReport({ title, description, type, location, photoDataUrl, createdBy }) {
+      const id = 'R' + Math.random().toString(36).slice(2, 9);
+      const report = {
+        id, title, description, type, location,
+        photo: photoDataUrl || null,
+        status: 'submitted',
+        createdAt: now(),
+        updatedAt: now(),
+        createdBy,
+        staffReplies: []
+      };
+
+      await db.addReport(report);
+      return report;
+    }
+
+    async function updateReportStatus(id, status) {
+      const reports = await db.getAllReports();
+      const report = reports.find(r => r.id === id);
+      if (!report) return;
+      
+      report.status = status;
+      report.updatedAt = now();
+      await db.updateReport(report);
+    }
+
+    async function addStaffReply(id, by, message) {
+      const reports = await db.getAllReports();
+      const report = reports.find(r => r.id === id);
+      if (!report) return;
+      
+      report.staffReplies.push({ by, message, at: now() });
+      report.updatedAt = now();
+      await db.updateReport(report);
+    }
+
+    // ============ Rendering Functions ============
+    async function show(view) {
+      $$('#views .view').forEach(v => v.classList.add('hidden'));
+      if (view === 'auth') $('#view-auth').classList.remove('hidden');
+      if (view === 'dashboard') $('#view-dashboard').classList.remove('hidden');
+      if (view === 'report') $('#view-report').classList.remove('hidden');
+      if (view === 'leaderboard') $('#view-leaderboard').classList.remove('hidden');
+
+      const session = await db.getSession();
+      if (session) {
+        $('#nav').classList.remove('hidden');
+        $('#currentUser').textContent = `${session.userId} — ${session.role}`;
+      } else {
+        $('#nav').classList.add('hidden');
+      }
+      
+      roleGates();
+      if (view === 'dashboard') await renderDashboard();
+      if (view === 'leaderboard') await renderLeaderboard();
+    }
+
+    async function roleGates() {
+      const session = await db.getSession();
+      const isStudent = session?.role === 'student';
+      const isStaff = session?.role === 'staff';
+      $('.student-only').forEach(e => e.classList.toggle('hidden', !isStudent));
+      $('.staff-only').forEach(e => e.classList.toggle('hidden', !isStaff));
+    }
+
+    function reportCard(r, context) {
+      const statusBadge = {
+        submitted: '<span class="badge info">Submitted</span>',
+        identified: '<span class="badge warn">Identified</span>',
+        in_progress: '<span class="badge warn">In progress</span>',
+        cleared: '<span class="badge success">Cleared</span>',
+        flagged: '<span class="badge danger">Flagged</span>'
+      }[r.status] || '';
+
+      const replies = (r.staffReplies || [])
+        .map(rep => `<div class="alert"><b>Staff:</b> ${escapeHtml(rep.message)} <span class="muted small">(${fmtDate(rep.at)})</span></div>`)
+        .join('');
+
+      let staffControls = '';
+      if (context === 'staff') {
+        staffControls = `
+          <div class="actions">
+            <select data-action="setStatus" data-id="${r.id}">
+              <option value="">Set status…</option>
+              <option value="identified">Identified</option>
+              <option value="in_progress">In progress</option>
+              <option value="cleared">Cleared</option>
+            </select>
+            <input type="text" placeholder="Reply to student…" data-action="replyText" data-id="${r.id}" />
+            <button class="btn" data-action="sendReply" data-id="${r.id}">Send reply</button>
+            <button class="btn danger" data-action="flagFalse" data-id="${r.id}">Flag unnecessary (−10 pts, 1‑week ban)</button>
+          </div>
+        `;
+      }
+
+      const initials = r.createdBy.slice(0, 2).toUpperCase();
+
+      return `
+        <div class="report" data-report="${r.id}">
+          <div class="avatar">${initials}</div>
+          <div>
+            <div class="meta">
+              <span class="badge">${escapeHtml(r.location)}</span>
+              <span class="badge">${escapeHtml(capitalize(r.type))}</span>
+              ${statusBadge}
+              <span class="muted">Created: ${fmtDate(r.createdAt)}</span>
+            </div>
+            <h4 style="margin:6px 0">${escapeHtml(r.title)}</h4>
+            <p class="muted">${escapeHtml(r.description)}</p>
+            ${r.photo ? `<img class="preview" src="${r.photo}" alt="report photo" />` : ''}
+            ${replies}
+            ${staffControls}
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderDashboard() {
+      const session = await db.getSession();
+      if (!session) return;
+
+      $('#welcomeText').textContent = session.role === 'student'
+        ? 'Report real issues you notice around campus. Earn points for helpful reports.'
+        : 'Review and resolve campus issues. Update statuses and reply to students.';
+
+      const banBox = $('#banNotice');
+      if (session.role === 'student') {
+        const user = await db.getUser(session.userId);
+        if (user && isBanned(user)) {
+          banBox.classList.remove('hidden');
+          banBox.textContent = `You are banned until ${fmtDate(user.bannedUntil)} due to false reports.`;
+        } else {
+          banBox.classList.add('hidden');
+        }
+
+        const userReports = await db.getReportsByUser(session.userId);
+        const sortedReports = userReports.sort((a, b) => b.createdAt - a.createdAt);
+        $('#myReports').innerHTML = sortedReports.length 
+          ? sortedReports.map(r => reportCard(r, 'student')).join('')
+          : `<p class="muted">No reports yet. Create your first report.</p>`;
+      }
+
+      if (session.role === 'staff') {
+        await applyStaffFilters();
+      }
+    }
+
+    async function applyStaffFilters() {
+      const status = $('#filterStatus').value;
+      const type = $('#filterType').value;
+      let reports = await db.getAllReports();
+      
+      if (status !== 'all') reports = reports.filter(r => r.status === status);
+      if (type !== 'all') reports = reports.filter(r => r.type === type);
+      
+      const sortedReports = reports.sort((a, b) => b.createdAt - a.createdAt);
+      $('#allReports').innerHTML = sortedReports.length 
+        ? sortedReports.map(r => reportCard(r, 'staff')).join('')
+        : `<p class="muted">No reports match the current filters.</p>`;
+    }
+
+    async function renderLeaderboard() {
+      const users = await db.getAllUsers();
+      const entries = users
+        .filter(u => u.role === 'student')
+        .map(u => ({ userId: u.userId, score: u.score || 0, bannedUntil: u.bannedUntil }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 50);
+
+      const header = `
+        <div class="table-row header">
+          <div>Student</div><div>Score</div><div>Status</div><div>Ban until</div>
+        </div>`;
+      
+      const rows = entries.map(e => `
+        <div class="table-row">
+          <div>${escapeHtml(e.userId)}</div>
+          <div>${e.score}</div>
+          <div>${e.bannedUntil && now() < e.bannedUntil ? 'Banned' : 'Active'}</div>
+          <div>${e.bannedUntil ? fmtDate(e.bannedUntil) : '-'}</div>
+        </div>`).join('');
+
+      $('#leaderboard').innerHTML = header + rows;
+    }
+
+    // ============ Event Handlers ============
+    async function handleReportSubmit(ev) {
+      ev.preventDefault();
+      const session = await db.getSession();
+      if (!session || session.role !== 'student') {
+        alert('You must be logged in as a student.');
+        return;
+      }
+
+      const user = await db.getUser(session.userId);
+      if (isBanned(user)) {
+        alert('You are currently banned from submitting reports.');
+        return;
+      }
+
+      const title = $('#title').value.trim();
+      const description = $('#description').value.trim();
+      const type = $('#type').value;
+      const location = $('#location').value;
+      const file = $('#photo').files[0] || null;
+
+      if (!title || !description || !type || !location) {
+        alert('Please complete all required fields.');
+        return;
+      }
+
+      let photoDataUrl = null;
+      if (file) {
+        if (file.size > 2 * 1024 * 1024) {
+          alert('Image must be under 2 MB.');
+          return;
+        }
+        photoDataUrl = await fileToDataUrl(file);
+      }
+
+      await createReport({ title, description, type, location, photoDataUrl, createdBy: session.userId });
+      await changeScore(session.userId, 10);
+
+      $('#reportForm').reset();
+      $('#photoPreview').innerHTML = '';
+      alert('Report submitted. You earned +10 points.');
+      show('dashboard');
+    }
+
+    async function handleStaffAction(e) {
+      const target = e.target;
+      const action = target.getAttribute('data-action');
+      if (!action) return;
+      const id = target.getAttribute('data-id');
+      if (!id) return;
+
+      const session = await db.getSession();
+      if (!session || session.role !== 'staff') return;
+
+      if (action === 'sendReply') {
+        const input = document.querySelector(`input[data-action="replyText"][data-id="${id}"]`);
+        const msg = (input?.value || '').trim();
+        if (!msg) {
+          alert('Enter a reply.');
+          return;
+        }
+        await addStaffReply(id, session.userId, msg);
+        input.value = '';
+        await applyStaffFilters();
+      }
+
+      if (action === 'flagFalse') {
+        const reports = await db.getAllReports();
+        const report = reports.find(r => r.id === id);
+        if (!report) return;
+        
+        if (!confirm(`Flag this report as unnecessary? This will penalize ${report.createdBy}.`)) return;
+        
+        await updateReportStatus(id, 'flagged');
+        await changeScore(report.createdBy, -10);
+        await banUser(report.createdBy, 7);
+        await addStaffReply(id, session.userId, 'Report flagged as unnecessary. 1-week ban applied and points deducted.');
+        alert(`Student ${report.createdBy} penalized (−10) and banned for 1 week.`);
+        await applyStaffFilters();
+      }
+
+      if (action === 'setStatus') {
+        const newStatus = target.value;
+        if (!newStatus) return;
+        await updateReportStatus(id, newStatus);
+        await addStaffReply(id, session.userId, `Status updated to: ${labelStatus(newStatus)}.`);
+        await applyStaffFilters();
+      }
+    }
+
+    // ============ Image Preview Handler ============
+    $('#photo')?.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      const box = $('#photoPreview');
+      box.innerHTML = '';
+      if (!file) return;
+      
+      if (file.size > 2 * 1024 * 1024) {
+        box.innerHTML = `<div class="alert danger">Image too large (max 2 MB).</div>`;
+        e.target.value = '';
+        return;
+      }
+      
+      const url = await fileToDataUrl(file);
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'preview';
+      img.className = 'preview';
+      img.style.maxWidth = '220px';
+      img.style.border = '1px solid var(--border)';
+      img.style.borderRadius = '10px';
+      box.appendChild(img);
+    });
+
+    // ============ Navigation & Event Wiring ============
+    function wireNav() {
+      // Auth tabs
+      $('#tabLogin')?.addEventListener('click', () => setAuthMode('login'));
+      $('#tabSignup')?.addEventListener('click', () => setAuthMode('signup'));
+
+      $('#loginBtn')?.addEventListener('click', handleLogin);
+      $('#createBtn')?.addEventListener('click', handleSignup);
+      $('#logout')?.addEventListener('click', handleLogout);
+
+      $('#goDashboard')?.addEventListener('click', () => show('dashboard'));
+      $('#goReport')?.addEventListener('click', () => show('report'));
+      $('#goLeaderboard')?.addEventListener('click', () => show('leaderboard'));
+
+      $('#toReport')?.addEventListener('click', () => show('report'));
+      $('#toLeaderboard')?.addEventListener('click', () => show('leaderboard'));
+
+      $('#cancelReport')?.addEventListener('click', () => show('dashboard'));
+      $('#reportForm')?.addEventListener('submit', handleReportSubmit);
+
+      $('#filterStatus')?.addEventListener('change', applyStaffFilters);
+      $('#filterType')?.addEventListener('change', applyStaffFilters);
+
+      // Staff actions delegation
+      $('#view-dashboard')?.addEventListener('click', handleStaffAction);
+      $('#view-dashboard')?.addEventListener('change', handleStaffAction);
+    }
+
+    // ============ Initialize Default Data ============
+    async function initializeDefaultData() {
+      const existingUsers = await db.getAllUsers();
+      if (existingUsers.length === 0) {
+        // Add default users
+        await db.addUser({
+          userId: 'STU1001',
+          password: '123456',
+          email: 'student@campus.edu',
+          role: 'student',
+          score: 10,
+          bannedUntil: null,
+          createdAt: now()
+        });
+
+        await db.addUser({
+          userId: 'STF2001',
+          password: 'admin123',
+          email: 'admin@campus.edu',
+          role: 'staff',
+          createdAt: now()
+        });
+      }
+    }
+
+    // ============ App Initialization ============
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await db.init();
+        await initializeDefaultData();
+        
+        const session = await db.getSession();
+        setAuthMode('login');
+        
+        if (session) {
+          show('dashboard');
+        } else {
+          show('auth');
+        }
+        
+        wireNav();
+      } catch (error) {
+        console.error('Error initializing app:', error);
+        alert('Error initializing database. Please refresh the page.');
+      }
+    });
+  </script>
+</body>
+</html>

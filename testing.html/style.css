@@ -1,0 +1,115 @@
+   :root{
+  --bg:#0b1324;
+  --card:#111a33;
+  --muted:#7f8bb3;
+  --text:#eaf0ff;
+  --primary:#4f77ff;
+  --primary-700:#385ef0;
+  --danger:#ff4f6e;
+  --success:#1abc9c;
+  --border:rgba(255,255,255,0.08);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:linear-gradient(180deg,#0b1324, #0e1630 40%, #101a38);
+  color:var(--text);
+  font:16px/1.5 Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+}
+
+.app-header,.app-footer{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; border-bottom:1px solid var(--border);
+  background:rgba(17,26,51,0.6); backdrop-filter: blur(6px);
+}
+.app-footer{border-top:1px solid var(--border); border-bottom:none; margin-top:16px}
+
+h1{font-size:20px;margin:0}
+h2{margin:0 0 12px}
+h3{margin:0 0 12px}
+
+nav .link{
+  background:none; border:none; color:var(--text); cursor:pointer;
+  padding:8px 10px; border-radius:8px; transition:.2s;
+}
+nav .link:hover{background:rgba(255,255,255,0.06)}
+nav .danger{color:var(--danger)}
+#currentUser{margin-right:8px; opacity:.8}
+
+main{padding:16px; max-width:1000px; margin:0 auto}
+
+.view.hidden{display:none}
+.hidden{display:none !important}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+}
+.card-center{max-width:420px;margin:48px auto}
+
+.grid.two{display:grid; grid-template-columns:1fr; gap:16px}
+@media(min-width:800px){.grid.two{grid-template-columns:1fr 1fr}}
+
+.form-row{display:flex; flex-direction:column; gap:6px; margin:10px 0}
+label{color:var(--muted); font-size:13px}
+input, select, textarea{
+  background:#0b1324; color:var(--text);
+  border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; outline:none;
+}
+input:focus, select:focus, textarea:focus{border-color:#3b4b9a; box-shadow:0 0 0 3px rgba(79,119,255,0.15)}
+
+.actions{display:flex; gap:10px; flex-wrap:wrap}
+.btn{
+  background:#1b2443; color:var(--text); border:1px solid var(--border);
+  padding:10px 14px; border-radius:10px; cursor:pointer; transition:.2s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn.primary{background:var(--primary); border-color:transparent}
+.btn.primary:hover{background:var(--primary-700)}
+.btn.danger{background:var(--danger)}
+
+.alert{padding:10px 12px; border-radius:10px; margin:8px 0; border:1px solid var(--border)}
+.alert.danger{background:rgba(255,79,110,0.08); color:#ff95a7; border-color:rgba(255,79,110,0.25)}
+.alert.success{background:rgba(26,188,156,0.08); color:#8ee6d5; border-color:rgba(26,188,156,0.25)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+
+.tabs{display:flex; gap:6px; margin-bottom:10px}
+.tab{
+  background:#0f1933;border:1px solid var(--border);
+  padding:8px 12px;border-radius:10px;color:var(--text);cursor:pointer
+}
+.tab.active{background:var(--primary)}
+
+.list{display:grid; gap:10px}
+.report{
+  display:grid; gap:8px; grid-template-columns: 56px 1fr;
+  background:#0f1933; border:1px solid var(--border); border-radius:12px; padding:10px;
+}
+.report .avatar{
+  width:56px; height:56px; border-radius:10px; background:#0b1324; display:flex; align-items:center; justify-content:center; font-weight:700; border:1px solid var(--border)
+}
+.report .meta{display:flex; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted)}
+.badge{padding:4px 8px; border-radius:999px; font-size:12px; border:1px solid var(--border); background:rgba(255,255,255,0.04)}
+.badge.success{border-color:rgba(26,188,156,0.4); color:#9be7d9}
+.badge.warn{border-color:rgba(241,196,15,0.4); color:#f7df85}
+.badge.danger{border-color:rgba(255,79,110,0.4); color:#ff95a7}
+.badge.info{border-color:rgba(79,119,255,0.4); color:#afc1ff}
+
+.report img.preview{
+  max-width:160px; border-radius:8px; border:1px solid var(--border)
+}
+
+.table{border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.table-row{display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:8px; padding:10px; border-bottom:1px solid var(--border)}
+.table-row.header{background:#0f1933; font-weight:600}
+.table-row:last-child{border-bottom:none}
+
+.preview{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px}
+
+.filters{display:flex; gap:8px; margin-bottom:10px}
